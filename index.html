@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>LALUCIENNE MANAGEMENT — Twibbon & Open Recruitment Studio</title>
+    <title>LALUCIENNE MANAGEMENT — Twibbon & Open Recruitment Studio v2.2</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -63,7 +63,6 @@
             background-size: 18px 18px;
         }
 
-        /* Custom clean scrollbars for PC side panel */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(184, 51, 51, 0.25); border-radius: 999px; }
@@ -89,7 +88,6 @@
             cursor: pointer;
         }
     </style>
-    
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden select-none">
 
@@ -101,12 +99,20 @@
                 LM
             </div>
             <div class="truncate leading-tight">
-                <div class="font-agency font-bold text-base tracking-wide text-charcoal uppercase">LALUCIENNE MANAGEMENT</div>
-                <div class="text-[10px] font-semibold text-crimson">Twibbon Talent, Reels &amp; Open Recruitment</div>
+                <div class="flex items-center gap-1.5">
+                    <span class="font-agency font-bold text-base tracking-wide text-charcoal uppercase">LALUCIENNE MANAGEMENT</span>
+                    <span class="px-1.5 py-0.5 rounded bg-crimson/10 text-crimson text-[9px] font-extrabold">v2.2</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold text-crimson">
+                    <span>Twibbon Talent, Reels &amp; Open Recruitment</span>
+                    <span id="cloud-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Cloud Sync
+                    </span>
+                </div>
             </div>
         </div>
 
-        <!-- Mode Switcher Pills -->
+        <!-- Mode Switcher Pills (Desktop) -->
         <div class="hidden md:flex items-center gap-1.5 bg-white p-1 rounded-full border border-crimson/20 shadow-sm">
             <button onclick="switchMode('feed')" id="tab-desk-feed" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5">
                 <i data-lucide="square" class="w-3.5 h-3.5"></i>
@@ -131,7 +137,7 @@
         </div>
     </header>
 
-    <!-- Mobile Mode Tabs (Only visible on small screens < md) -->
+    <!-- Mobile Mode Tabs -->
     <div class="md:hidden bg-cream border-b border-crimson/15 px-2 py-1.5 flex items-center justify-center gap-1.5 shrink-0">
         <button onclick="switchMode('feed')" id="tab-mob-feed" class="px-3 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1">
             <i data-lucide="square" class="w-3 h-3"></i>
@@ -158,17 +164,21 @@
             ondrop="handleStageDrop(event)"
             class="studio-backdrop flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden">
 
-            <!-- Active Layer Contextual Toolbar (Works for Photo/Video, Logo Agency, AND Logo App) -->
+            <!-- Active Layer Contextual Toolbar -->
             <div id="layer-toolbar" class="mb-2 z-20 max-w-full flex items-center justify-center">
                 <div class="bg-charcoal/95 backdrop-blur-md text-white px-2.5 py-1.5 rounded-full shadow-lg border border-white/15 flex items-center gap-1.5 overflow-x-auto">
                     <span id="selected-layer-badge" class="px-2.5 py-0.5 rounded-full bg-crimson text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap">
-                        Pilih Elemen di Kanvas
+                        Klik Elemen di Kanvas
                     </span>
 
                     <div id="selected-layer-actions" class="hidden items-center gap-1">
                         <button onclick="toggleSelectedCutout()" id="btn-cutout-toggle" class="px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap bg-white/10 hover:bg-white/20">
                             <i data-lucide="scissors" class="w-3 h-3 text-goldAccent"></i>
                             <span>Hapus BG</span>
+                        </button>
+                        <button onclick="centerSelectedLayerX()" class="px-2 py-1 rounded-full hover:bg-white/15 text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap" title="Pusatkan Horizontal (Tengah)">
+                            <i data-lucide="align-center-vertical" class="w-3.5 h-3.5 text-goldAccent"></i>
+                            <span class="hidden sm:inline">Tengah</span>
                         </button>
                         <button onclick="nudgeScale(1.08)" class="px-2 py-1 rounded-full hover:bg-white/15 text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap" title="Perbesar">
                             <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-goldAccent"></i>
@@ -183,9 +193,9 @@
                             <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-goldAccent"></i>
                         </button>
                         <button onclick="resetSelectedLayerTransform()" class="px-2.5 py-1 rounded-full hover:bg-white/15 text-[10px] font-semibold transition whitespace-nowrap">
-                            Reset Posisi
+                            Reset
                         </button>
-                        <button onclick="removeSelectedLayer()" class="px-2 py-1 rounded-full hover:bg-crimson text-red-300 hover:text-white text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap">
+                        <button onclick="removeSelectedLayer()" id="btn-delete-layer" class="px-2 py-1 rounded-full hover:bg-crimson text-red-300 hover:text-white text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             <span>Hapus</span>
                         </button>
@@ -203,7 +213,7 @@
                     <span id="ai-loading-text" class="text-[10px] font-bold">Memproses gambar...</span>
                 </div>
 
-                <!-- Video Reels Playback Controls (Appears when a video is loaded in Reels mode) -->
+                <!-- Video Reels Playback Controls -->
                 <div id="reels-video-bar" class="hidden absolute bottom-9 left-1/2 -translate-x-1/2 z-20 bg-charcoal/90 backdrop-blur-md text-white px-3 py-1 rounded-full border border-white/20 shadow-lg items-center gap-2">
                     <button onclick="toggleReelsVideoPlay()" id="btn-video-play" class="flex items-center gap-1 text-[10px] font-bold text-goldAccent">
                         <i data-lucide="pause" class="w-3.5 h-3.5"></i>
@@ -211,14 +221,15 @@
                     </button>
                 </div>
 
-                <!-- Device-Aware Instruction Pill (Automatically changes between PC Mouse vs Mobile Touch) -->
+                <!-- Device-Aware Instruction Pill -->
                 <div id="device-hint-pill" class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 bg-charcoal/75 backdrop-blur-sm text-white px-3 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap">
+                    Klik elemen di kanvas untuk geser • Tarik sudut untuk ubah ukuran
                 </div>
             </div>
         </main>
 
-        <!-- RIGHT SIDEBAR (PC) / BOTTOM PANEL (MOBILE): ALL CONTROLS IN ONE ORGANIZED PLACE -->
-        <aside class="w-full lg:w-[390px] xl:w-[420px] bg-cream border-t lg:border-t-0 lg:border-l border-crimson/20 flex flex-col shrink-0 h-[44dvh] lg:h-full z-20">
+        <!-- RIGHT SIDEBAR (PC) / BOTTOM PANEL (MOBILE) -->
+        <aside class="w-full lg:w-[400px] xl:w-[430px] bg-cream border-t lg:border-t-0 lg:border-l border-crimson/20 flex flex-col shrink-0 h-[44dvh] lg:h-full z-20">
             <!-- Panel Navigation Tabs -->
             <div class="grid grid-cols-3 border-b border-crimson/15 bg-white shrink-0">
                 <button onclick="switchSideTab('media')" id="sidetab-media" class="py-2.5 text-xs font-extrabold border-b-2 transition flex items-center justify-center gap-1.5">
@@ -231,14 +242,14 @@
                 </button>
                 <button onclick="switchSideTab('style')" id="sidetab-style" class="py-2.5 text-xs font-extrabold border-b-2 transition flex items-center justify-center gap-1.5">
                     <i data-lucide="palette" class="w-3.5 h-3.5"></i>
-                    <span>Warna &amp; Bingkai</span>
+                    <span>Warna &amp; Preset</span>
                 </button>
             </div>
 
             <!-- Scrollable Controls Container -->
             <div class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4 select-text">
 
-                <!-- ==================== TAB 1: MEDIA & LOGO (UPLOAD + ADJUST) ==================== -->
+                <!-- ==================== TAB 1: MEDIA & LOGO ==================== -->
                 <div id="panel-media" class="space-y-4">
 
                     <!-- 1. Upload Foto Talent / Video Reels -->
@@ -255,10 +266,10 @@
                             </label>
                         </div>
 
-                        <!-- Quick Layer Selector Pills so user can easily click & adjust any layer -->
+                        <!-- Quick Layer Selector Pills -->
                         <div class="pt-1 border-t border-gray-100">
                             <div class="text-[10px] font-bold text-gray-500 mb-1.5">Klik untuk pilih &amp; atur posisi elemen:</div>
-                            <div class="grid grid-cols-3 gap-1.5">
+                            <div class="grid grid-cols-2 gap-1.5">
                                 <button onclick="selectLayerByType('media')" id="layer-pick-media" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition truncate">
                                     Foto / Video
                                 </button>
@@ -268,22 +279,30 @@
                                 <button onclick="selectLayerByType('app')" id="layer-pick-app" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition truncate">
                                     Logo Aplikasi
                                 </button>
+                                <button onclick="selectLayerByType('oprecCard')" id="layer-pick-oprecCard" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition truncate">
+                                    Kotak Benefit
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Precision Sliders for Selected Layer (Very handy on PC Mouse!) -->
+                        <!-- Precision Sliders for Selected Layer -->
                         <div id="precision-sliders-box" class="hidden bg-cream/70 p-2.5 rounded-xl border border-crimson/15 space-y-2">
                             <div class="flex items-center justify-between text-[10px] font-bold text-charcoal">
                                 <span>Ukuran (<span id="lbl-scale-val">100%</span>)</span>
-                                <button onclick="resetSelectedLayerTransform()" class="text-crimson hover:underline">Reset</button>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="centerSelectedLayerX()" class="text-charcoal hover:text-crimson underline">Rata Tengah</button>
+                                    <button onclick="resetSelectedLayerTransform()" class="text-crimson hover:underline">Reset</button>
+                                </div>
                             </div>
                             <input type="range" id="slider-layer-scale" min="10" max="300" value="100" oninput="onSliderScaleChange(this.value)" class="w-full">
 
-                            <div class="flex items-center justify-between text-[10px] font-bold text-charcoal pt-1">
-                                <span>Kemiringan / Rotasi (<span id="lbl-rot-val">0°</span>)</span>
-                                <button onclick="onSliderRotChange(0)" class="text-crimson hover:underline">0° Lurus</button>
+                            <div id="rot-slider-group">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-charcoal pt-1">
+                                    <span>Kemiringan / Rotasi (<span id="lbl-rot-val">0°</span>)</span>
+                                    <button onclick="onSliderRotChange(0)" class="text-crimson hover:underline">0° Lurus</button>
+                                </div>
+                                <input type="range" id="slider-layer-rot" min="-180" max="180" value="0" oninput="onSliderRotChange(this.value)" class="w-full">
                             </div>
-                            <input type="range" id="slider-layer-rot" min="-180" max="180" value="0" oninput="onSliderRotChange(this.value)" class="w-full">
                         </div>
                     </div>
 
@@ -292,7 +311,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="text-xs font-extrabold text-charcoal uppercase">2. Logo Agency (Lalucienne)</div>
-                                <div class="text-[10px] text-gray-500">Upload file logo agensi kamu (rasio asli, anti gepeng)</div>
+                                <div class="text-[10px] text-gray-500">Tersimpan otomatis di Cloud &amp; anti gepeng</div>
                             </div>
                             <label class="px-3 py-2 rounded-xl bg-charcoal hover:bg-crimson text-white text-[11px] font-bold cursor-pointer transition shrink-0 flex items-center gap-1">
                                 <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
@@ -363,7 +382,13 @@
 
                     <!-- Open Recruitment Poster Text -->
                     <div class="bg-white p-3.5 rounded-2xl border border-crimson/20 shadow-sm space-y-3">
-                        <div class="text-xs font-extrabold text-crimson uppercase">Teks Poster Open Recruitment</div>
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs font-extrabold text-crimson uppercase">Teks Poster Open Recruitment</div>
+                            <button onclick="selectLayerByType('oprecCard')" class="px-2.5 py-1 rounded-lg bg-charcoal hover:bg-crimson text-white text-[10px] font-bold transition flex items-center gap-1">
+                                <i data-lucide="move" class="w-3 h-3 text-goldAccent"></i>
+                                <span>Geser Kotak</span>
+                            </button>
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Judul Oprec</label>
@@ -381,25 +406,27 @@
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Kontak Pendaftaran (WA / IG)</label>
                             <input type="text" id="inp-oprec-contact" oninput="updateTextSettings()" class="w-full bg-cream/60 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold text-charcoal focus:outline-none focus:border-crimson">
-                       <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-100">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-100">
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Warna Tulisan Benefit</label>
+                                <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Warna Teks Benefit</label>
                                 <div class="flex items-center gap-2 bg-cream/60 border border-gray-300 rounded-xl px-2.5 py-1.5">
                                     <input type="color" id="inp-oprec-color" value="#232326" oninput="updateTextSettings()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
                                     <span id="lbl-oprec-color" class="text-[11px] font-bold text-charcoal uppercase">#232326</span>
                                 </div>
                             </div>
-                            <div class="flex flex-col justify-end">
-                                <button onclick="selectLayerByType('oprecCard')" class="h-[38px] px-3 rounded-xl bg-charcoal hover:bg-crimson text-white text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-                                    <i data-lucide="move" class="w-3.5 h-3.5 text-goldAccent"></i>
-                                    <span>Geser Kotak Benefit</span>
-                                </button>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Warna Kotak Benefit</label>
+                                <div class="flex items-center gap-2 bg-cream/60 border border-gray-300 rounded-xl px-2.5 py-1.5">
+                                    <input type="color" id="inp-oprec-card-bg" value="#FFFFFF" oninput="updateTextSettings()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                    <span id="lbl-oprec-card-bg" class="text-[11px] font-bold text-charcoal uppercase">#FFFFFF</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ==================== TAB 3: WARNA & BINGKAI ==================== -->
+                <!-- ==================== TAB 3: WARNA & PRESET ==================== -->
                 <div id="panel-style" class="hidden space-y-4">
                     <div class="bg-white p-3.5 rounded-2xl border border-crimson/20 shadow-sm space-y-2.5">
                         <div class="text-xs font-extrabold text-charcoal uppercase">Palet Warna Tema</div>
@@ -416,6 +443,21 @@
                             <span class="text-xs font-semibold text-charcoal">Tampilkan Pita Merah (Feed IG)</span>
                             <input type="checkbox" id="chk-ribbon" onchange="toggleRibbonVisibility()" class="w-4 h-4 accent-crimson">
                         </label>
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span class="text-xs font-semibold text-charcoal">Tampilkan Kotak Benefit (Oprec)</span>
+                            <input type="checkbox" id="chk-oprec-card" onchange="toggleOprecCardVisibility()" class="w-4 h-4 accent-crimson">
+                        </label>
+                    </div>
+
+                    <!-- Quick Reset All Positions -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-crimson/20 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-charcoal">Reset Tata Letak Default</div>
+                            <div class="text-[10px] text-gray-500">Kembalikan posisi logo, foto &amp; kotak ke awal</div>
+                        </div>
+                        <button onclick="resetAllLayoutPositions()" class="px-3 py-1.5 rounded-xl bg-charcoal hover:bg-crimson text-white text-[11px] font-bold transition">
+                            Reset Posisi
+                        </button>
                     </div>
                 </div>
 
@@ -451,7 +493,6 @@
                 </button>
             </div>
 
-            <!-- Extra button for Reels Mode: Download Transparent Frame Overlay (PNG) for CapCut/IG Reels -->
             <button id="btn-export-reels-overlay" onclick="downloadReelsTransparentOverlay()" class="hidden h-10 rounded-xl bg-white hover:bg-crimson/10 border border-crimson text-crimson text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="layers" class="w-4 h-4"></i>
                 <span>Unduh Bingkai Reels Transparan (PNG untuk CapCut)</span>
@@ -465,11 +506,12 @@
     <!-- ==================== APPLICATION SCRIPT ==================== -->
     <script>
         /* ============================================================================
-           1. STATE & PALETTES
+           1. STATE, PALETTES & FIREBASE CLOUD SYNC
            ============================================================================ */
         const STORAGE_KEY = 'lalucienne_studio_v4';
         const AGENCY_LOGO_KEY = 'lalucienne_agency_logo_v4';
         const APP_LOGO_KEY = 'lalucienne_app_logo_v4';
+        const TALENT_PHOTO_KEY = 'lalucienne_talent_photo_v4';
 
         const PALETTES = {
             'mango-sky': {
@@ -559,7 +601,7 @@
         };
 
         const DEFAULT_SETTINGS = {
-            mode: 'feed', // 'feed' | 'reels' | 'oprec'
+            mode: 'feed',
             paletteId: 'mango-sky',
             appTitle: 'MANGO LIVE',
             ribbonText: 'LA LUCIENNE MANAGEMENT',
@@ -567,13 +609,14 @@
             talentName: '',
             showHalftone: true,
             showRibbon: true,
+            showOprecCard: true,
             agencyRemoveBg: true,
             oprecHeadline: 'OPEN RECRUITMENT',
             oprecRole: 'HOST LIVE STREAMING OFFICIAL',
             oprecBenefits: '• Gaji Pokok + Bonus Target Harian/Bulanan\n• Bimbingan & Training Gratis Sampai Bisa\n• Kerja Fleksibel dari Rumah (WFH)\n• Wanita / Pria Percaya Diri & Komunikatif\n• Tanpa Pengalaman Dipersilakan Melamar',
-           oprecBenefitColor: '#232326',
-            oprecCardBg: 'rgba(255, 255, 255, 0.93)',
-           oprecCardX: 540,
+            oprecBenefitColor: '#232326',
+            oprecCardBgHex: '#FFFFFF',
+            oprecCardX: 540,
             oprecCardY: 845,
             oprecCardScale: 1,
             oprecContact: 'DM IG: @laluciennemanagement  •  WA: 0812-3456-7890'
@@ -587,7 +630,8 @@
                 return { ...DEFAULT_SETTINGS };
             }
         }
-const firebaseConfig = {
+
+        const firebaseConfig = {
             apiKey: "AIzaSyBBrKx_IzdiJeWCtcDCvnu96sHP1As-Jkk",
             authDomain: "lalucienne-698c6.firebaseapp.com",
             projectId: "lalucienne-698c6",
@@ -605,30 +649,52 @@ const firebaseConfig = {
             console.warn("Firebase fallback ke localStorage:", err);
         }
 
+        const appState = {
+            settings: loadSettings(),
+            selectedLayer: null, // 'media' | 'agency' | 'app' | 'oprecCard' | null
+            mediaLayer: null,    // { type: 'image'|'video', source, cutoutSource, useCutout, x, y, scale, rotation, width, height }
+            agencyLayer: null,   // { rawCanvas, cutCanvas, x, y, scale, rotation }
+            appLayer: null,      // { canvas, x, y, scale, rotation }
+            videoAnimId: null,
+            snapX: false,
+            snapY: false,
+            isDragging: false,
+            exportPng: '',
+            exportJpg: ''
+        };
+
         let cloudSaveTimer = null;
 
-        function compressCanvasForCloud(cvs, maxSide = 650) {
+        function compressCanvasForCloud(cvs, maxSide = 650, mime = 'image/png', quality = 0.85) {
             const ratio = Math.min(1, maxSide / Math.max(cvs.width, cvs.height));
             const tmp = document.createElement('canvas');
             tmp.width = Math.max(16, Math.round(cvs.width * ratio));
             tmp.height = Math.max(16, Math.round(cvs.height * ratio));
             tmp.getContext('2d').drawImage(cvs, 0, 0, tmp.width, tmp.height);
-            return tmp.toDataURL('image/png');
+            return mime === 'image/jpeg' ? tmp.toDataURL('image/jpeg', quality) : tmp.toDataURL('image/png');
         }
 
         function saveSettings() {
+            const agDataUrl = appState.agencyLayer?.rawCanvas
+                ? compressCanvasForCloud(appState.agencyLayer.rawCanvas, 550, 'image/png')
+                : null;
+            const appDataUrl = appState.appLayer?.canvas
+                ? compressCanvasForCloud(appState.appLayer.canvas, 450, 'image/png')
+                : null;
+            const talentDataUrl = (appState.mediaLayer?.type === 'image' && appState.mediaLayer?.source)
+                ? compressCanvasForCloud(appState.mediaLayer.source, 720, 'image/jpeg', 0.78)
+                : null;
+
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.settings));
-                if (appState.agencyLayer?.rawCanvas) {
-                    localStorage.setItem(AGENCY_LOGO_KEY, compressCanvasForCloud(appState.agencyLayer.rawCanvas));
-                } else {
-                    localStorage.removeItem(AGENCY_LOGO_KEY);
-                }
-                if (appState.appLayer?.canvas) {
-                    localStorage.setItem(APP_LOGO_KEY, compressCanvasForCloud(appState.appLayer.canvas));
-                } else {
-                    localStorage.removeItem(APP_LOGO_KEY);
-                }
+                if (agDataUrl) localStorage.setItem(AGENCY_LOGO_KEY, agDataUrl);
+                else localStorage.removeItem(AGENCY_LOGO_KEY);
+
+                if (appDataUrl) localStorage.setItem(APP_LOGO_KEY, appDataUrl);
+                else localStorage.removeItem(APP_LOGO_KEY);
+
+                if (talentDataUrl) localStorage.setItem(TALENT_PHOTO_KEY, talentDataUrl);
+                else localStorage.removeItem(TALENT_PHOTO_KEY);
             } catch (_) {}
 
             if (!db) return;
@@ -637,41 +703,17 @@ const firebaseConfig = {
                 try {
                     await db.collection("lalucienne_studio").doc("default_workspace").set({
                         settings: appState.settings,
-                        agencyLogoDataUrl: appState.agencyLayer?.rawCanvas
-                            ? compressCanvasForCloud(appState.agencyLayer.rawCanvas)
-                            : null,
-                        appLogoDataUrl: appState.appLayer?.canvas
-                            ? compressCanvasForCloud(appState.appLayer.canvas)
-                            : null,
-                        talentPhotoDataUrl: (appState.mediaLayer?.type === 'image' && appState.mediaLayer?.source)
-                            ? (() => {
-                                const src = appState.mediaLayer.source;
-                                const ratio = Math.min(1, 800 / Math.max(src.width, src.height));
-                                const tmp = document.createElement('canvas');
-                                tmp.width = Math.round(src.width * ratio);
-                                tmp.height = Math.round(src.height * ratio);
-                                tmp.getContext('2d').drawImage(src, 0, 0, tmp.width, tmp.height);
-                                return tmp.toDataURL('image/jpeg', 0.78);
-                            })()
-                            : null,
+                        agencyLogoDataUrl: agDataUrl,
+                        appLogoDataUrl: appDataUrl,
+                        talentPhotoDataUrl: talentDataUrl,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     }, { merge: true });
+                    document.getElementById('cloud-sync-pill')?.classList.remove('hidden');
                 } catch (err) {
                     console.warn("Gagal simpan ke Firebase:", err);
                 }
             }, 800);
         }
-        /* Independent Transformable Layers so User Can Move & Resize Each One Freely */
-        const appState = {
-            settings: loadSettings(),
-            selectedLayer: null, // 'media' | 'agency' | 'app' | null
-            mediaLayer: null,    // { type: 'image'|'video', source, cutoutSource, useCutout, x, y, scale, rotation, width, height }
-            agencyLayer: null,   // { rawCanvas, cutCanvas, x, y, scale, rotation }
-            appLayer: null,      // { canvas, x, y, scale, rotation }
-            videoAnimId: null,
-            exportPng: '',
-            exportJpg: ''
-        };
 
         function getCanvasDimensions() {
             return appState.settings.mode === 'feed'
@@ -686,9 +728,9 @@ const firebaseConfig = {
         function updateDeviceHint() {
             const el = document.getElementById('device-hint-pill');
             if (!el) return;
-            if (isTouchDevice()) {
-            } else {
-            }
+            el.textContent = isTouchDevice()
+                ? 'Sentuh elemen untuk pilih • 1 Jari: Geser • 2 Jari: Cubit Zoom & Putar'
+                : 'PC: Klik & Geser • Tarik sudut untuk Resize • Scroll: Zoom • Panah: Geser';
         }
 
         /* ============================================================================
@@ -729,13 +771,7 @@ const firebaseConfig = {
             const h = origCanvas.height;
             const sData = origCanvas.getContext('2d').getImageData(0, 0, w, h).data;
 
-            // Sample 4 corners to detect solid background color
-            const corners = [
-                [0, 0],
-                [w - 1, 0],
-                [0, h - 1],
-                [w - 1, h - 1]
-            ];
+            const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
             let rSum = 0, gSum = 0, bSum = 0;
             corners.forEach(([cx, cy]) => {
                 const p = (cy * w + cx) * 4;
@@ -804,7 +840,6 @@ const firebaseConfig = {
             return keptPixels > (w * h * 0.02) ? outCvs : origCanvas;
         }
 
-        /* MediaPipe Person Background Removal */
         let selfieSegmenter = null;
         let segFailed = false;
         let activeSegResolve = null;
@@ -876,7 +911,8 @@ const firebaseConfig = {
                 return buildCleanLogoCutout(origCanvas);
             }
         }
-function saveLogosToBrowser() {
+
+        function saveLogosToBrowser() {
             saveSettings();
         }
 
@@ -929,82 +965,75 @@ function saveLogosToBrowser() {
                 img.src = dataUrl;
             };
 
+            const applyTalentImg = (dataUrl) => {
+                if (!dataUrl) return;
+                const tImg = new Image();
+                tImg.onload = async () => {
+                    const cvs = document.createElement('canvas');
+                    cvs.width = tImg.naturalWidth || tImg.width;
+                    cvs.height = tImg.naturalHeight || tImg.height;
+                    cvs.getContext('2d').drawImage(tImg, 0, 0);
+                    const { w, h } = getCanvasDimensions();
+                    const mode = appState.settings.mode;
+                    const scale = mode === 'reels'
+                        ? Math.max(w / cvs.width, h / cvs.height)
+                        : mode === 'oprec'
+                            ? Math.min(720 / cvs.width, 860 / cvs.height)
+                            : Math.max(600 / cvs.width, 600 / cvs.height);
+                    appState.mediaLayer = {
+                        type: 'image',
+                        source: cvs,
+                        cutoutSource: cvs,
+                        useCutout: mode === 'oprec',
+                        x: mode === 'oprec' ? w * 0.72 : w * 0.5,
+                        y: mode === 'feed' ? h * 0.515 : mode === 'oprec' ? h * 0.72 : h * 0.5,
+                        scale,
+                        rotation: 0,
+                        width: cvs.width,
+                        height: cvs.height
+                    };
+                    syncControlStates();
+                    redrawCanvas();
+                    const cut = await cutPersonBackground(cvs);
+                    if (appState.mediaLayer && appState.mediaLayer.source === cvs) {
+                        appState.mediaLayer.cutoutSource = cut;
+                        redrawCanvas();
+                    }
+                };
+                tImg.src = dataUrl;
+            };
+
             try {
                 applyAgencyImg(localStorage.getItem(AGENCY_LOGO_KEY));
                 applyAppImg(localStorage.getItem(APP_LOGO_KEY));
+                applyTalentImg(localStorage.getItem(TALENT_PHOTO_KEY));
             } catch (_) {}
 
             if (!db) return;
             try {
                 const snap = await db.collection("lalucienne_studio").doc("default_workspace").get();
+                document.getElementById('cloud-sync-pill')?.classList.remove('hidden');
                 if (!snap.exists) return;
                 const data = snap.data();
 
                 if (data.settings) {
                     appState.settings = { ...DEFAULT_SETTINGS, ...data.settings };
-                    document.getElementById('inp-app-title').value = appState.settings.appTitle || '';
-                    document.getElementById('inp-talent-id').value = appState.settings.talentId || '';
-                    document.getElementById('inp-talent-name').value = appState.settings.talentName || '';
-                    document.getElementById('inp-ribbon-text').value = appState.settings.ribbonText || '';
-                    document.getElementById('inp-oprec-headline').value = appState.settings.oprecHeadline || '';
-                    document.getElementById('inp-oprec-role').value = appState.settings.oprecRole || '';
-                    document.getElementById('inp-oprec-benefits').value = appState.settings.oprecBenefits || '';
-                    document.getElementById('inp-oprec-contact').value = appState.settings.oprecContact || '';
-                    if (document.getElementById('inp-oprec-color')) {
-                        document.getElementById('inp-oprec-color').value = appState.settings.oprecBenefitColor || '#232326';
-                        document.getElementById('lbl-oprec-color').textContent = (appState.settings.oprecBenefitColor || '#232326').toUpperCase();
-                    }
-                    document.getElementById('chk-halftone').checked = !!appState.settings.showHalftone;
-                    document.getElementById('chk-ribbon').checked = !!appState.settings.showRibbon;
+                    hydrateFormControls();
                     renderPaletteButtons();
                     switchMode(appState.settings.mode, false);
                 }
 
                 if (data.agencyLogoDataUrl) applyAgencyImg(data.agencyLogoDataUrl);
                 if (data.appLogoDataUrl) applyAppImg(data.appLogoDataUrl);
-                if (data.talentPhotoDataUrl) {
-                    const tImg = new Image();
-                    tImg.onload = async () => {
-                        const cvs = document.createElement('canvas');
-                        cvs.width = tImg.naturalWidth || tImg.width;
-                        cvs.height = tImg.naturalHeight || tImg.height;
-                        cvs.getContext('2d').drawImage(tImg, 0, 0);
-                        const { w, h } = getCanvasDimensions();
-                        const mode = appState.settings.mode;
-                        const scale = mode === 'reels'
-                            ? Math.max(w / cvs.width, h / cvs.height)
-                            : mode === 'oprec'
-                                ? Math.min(720 / cvs.width, 860 / cvs.height)
-                                : Math.max(600 / cvs.width, 600 / cvs.height);
-                        appState.mediaLayer = {
-                            type: 'image',
-                            source: cvs,
-                            cutoutSource: cvs,
-                            useCutout: mode === 'oprec',
-                            x: mode === 'oprec' ? w * 0.72 : w * 0.5,
-                            y: mode === 'feed' ? h * 0.515 : mode === 'oprec' ? h * 0.72 : h * 0.5,
-                            scale,
-                            rotation: 0,
-                            width: cvs.width,
-                            height: cvs.height
-                        };
-                        syncControlStates();
-                        redrawCanvas();
-                        const cut = await cutPersonBackground(cvs);
-                        if (appState.mediaLayer && appState.mediaLayer.source === cvs) {
-                            appState.mediaLayer.cutoutSource = cut;
-                            redrawCanvas();
-                        }
-                    };
-                    tImg.src = data.talentPhotoDataUrl;
-                }
+                if (data.talentPhotoDataUrl) applyTalentImg(data.talentPhotoDataUrl);
                 showToast("Tersinkronisasi dengan Firebase Cloud!");
             } catch (err) {
                 console.warn("Gagal memuat dari Firebase:", err);
             }
         }
+
         /* ============================================================================
-           3. UPLOAD HANDLERS (TALENT PHOTO/VIDEO, LOGO AGENCY, LOGO APP)
+           3. UPLOAD HANDLERS
            ============================================================================ */
         function handleStageDragOver(e) { e.preventDefault(); }
         function handleStageDragLeave(e) { e.preventDefault(); }
@@ -1023,22 +1052,16 @@ function saveLogosToBrowser() {
             const { w, h } = getCanvasDimensions();
             const mode = appState.settings.mode;
 
-            // Stop any running video loop first
             stopReelsVideoLoop();
 
             if (file.type.startsWith('video/')) {
-                // Switch to Reels mode automatically if user uploads a video
-                if (mode !== 'reels') {
-                    switchMode('reels');
-                }
+                if (mode !== 'reels') switchMode('reels');
                 const video = document.createElement('video');
                 video.src = URL.createObjectURL(file);
                 video.muted = true;
                 video.loop = true;
                 video.playsInline = true;
-                await new Promise((resolve) => {
-                    video.onloadedmetadata = () => resolve();
-                });
+                await new Promise((resolve) => { video.onloadedmetadata = () => resolve(); });
                 await video.play();
 
                 const dim = getCanvasDimensions();
@@ -1058,7 +1081,7 @@ function saveLogosToBrowser() {
                 appState.selectedLayer = 'media';
                 startReelsVideoLoop();
                 syncControlStates();
-                showToast('Video Reels terpasang! Geser atau atur ukuran sesuai selera.');
+                showToast('Video Reels terpasang!');
                 return;
             }
 
@@ -1105,7 +1128,7 @@ function saveLogosToBrowser() {
                     redrawCanvas();
                 }
                 saveSettings();
-                showToast('Foto terpasang! Klik & geser untuk mengatur posisi.');
+                showToast('Foto terpasang & tersinkron ke Cloud!');
             } catch (err) {
                 console.error(err);
                 showToast('Gagal membaca file gambar.');
@@ -1159,10 +1182,9 @@ function saveLogosToBrowser() {
             try {
                 const rawCanvas = await decodeImageToCanvas(file, 1000);
                 const cutCanvas = buildCleanLogoCutout(rawCanvas);
-                const { w, h } = getCanvasDimensions();
+                const { h } = getCanvasDimensions();
                 const isOprec = appState.settings.mode === 'oprec';
 
-                // Proportional scale (NEVER stretched / gepeng)
                 const maxBoxW = isOprec ? 340 : 270;
                 const maxBoxH = isOprec ? 190 : 165;
                 const fitScale = Math.min(maxBoxW / rawCanvas.width, maxBoxH / rawCanvas.height);
@@ -1179,7 +1201,7 @@ function saveLogosToBrowser() {
                 saveLogosToBrowser();
                 syncControlStates();
                 redrawCanvas();
-                showToast('Logo Agency terpasang! Klik & geser di kanvas untuk menyesuaikan.');
+                showToast('Logo Agency tersimpan di Cloud!');
             } catch (err) {
                 console.error(err);
                 showToast('Gagal memuat logo agency.');
@@ -1209,7 +1231,6 @@ function saveLogosToBrowser() {
             try {
                 const canvas = await decodeImageToCanvas(file, 800);
                 const { w } = getCanvasDimensions();
-                // Proportional scale (NEVER stretched / gepeng)
                 const fitScale = Math.min(165 / canvas.width, 165 / canvas.height);
 
                 appState.appLayer = {
@@ -1223,7 +1244,7 @@ function saveLogosToBrowser() {
                 saveLogosToBrowser();
                 syncControlStates();
                 redrawCanvas();
-                showToast('Logo Aplikasi terpasang di pojok kanan atas! Bisa digeser & diubah ukurannya.');
+                showToast('Logo Aplikasi tersimpan di Cloud!');
             } catch (err) {
                 console.error(err);
                 showToast('Gagal memuat logo aplikasi.');
@@ -1241,48 +1262,24 @@ function saveLogosToBrowser() {
         }
 
         /* ============================================================================
-           4. UNIFIED WYSIWYG RENDERER (FEED IG, REELS FULL-FRAME, OPEN RECRUITMENT)
+           4. UNIFIED WYSIWYG RENDERER
            ============================================================================ */
         function getLayerRenderInfo(layerKey) {
             if (layerKey === 'media' && appState.mediaLayer) {
                 const m = appState.mediaLayer;
                 const sprite = (m.type === 'image' && m.useCutout && m.cutoutSource) ? m.cutoutSource : m.source;
-                return {
-                    sprite,
-                    x: m.x,
-                    y: m.y,
-                    w: m.width * m.scale,
-                    h: m.height * m.scale,
-                    rotation: m.rotation,
-                    obj: m
-                };
+                return { sprite, x: m.x, y: m.y, w: m.width * m.scale, h: m.height * m.scale, rotation: m.rotation, obj: m };
             }
             if (layerKey === 'agency' && appState.agencyLayer) {
                 const a = appState.agencyLayer;
                 const sprite = appState.settings.agencyRemoveBg ? a.cutCanvas : a.rawCanvas;
-                return {
-                    sprite,
-                    x: a.x,
-                    y: a.y,
-                    w: sprite.width * a.scale,
-                    h: sprite.height * a.scale,
-                    rotation: a.rotation,
-                    obj: a
-                };
+                return { sprite, x: a.x, y: a.y, w: sprite.width * a.scale, h: sprite.height * a.scale, rotation: a.rotation, obj: a };
             }
             if (layerKey === 'app' && appState.appLayer) {
                 const ap = appState.appLayer;
-                return {
-                    sprite: ap.canvas,
-                    x: ap.x,
-                    y: ap.y,
-                    w: ap.canvas.width * ap.scale,
-                    h: ap.canvas.height * ap.scale,
-                    rotation: ap.rotation,
-                    obj: ap
-                };
+                return { sprite: ap.canvas, x: ap.x, y: ap.y, w: ap.canvas.width * ap.scale, h: ap.canvas.height * ap.scale, rotation: ap.rotation, obj: ap };
             }
-            if (layerKey === 'oprecCard' && appState.settings.mode === 'oprec') {
+            if (layerKey === 'oprecCard' && appState.settings.mode === 'oprec' && appState.settings.showOprecCard !== false) {
                 const s = appState.settings;
                 return {
                     sprite: null,
@@ -1455,6 +1452,15 @@ function saveLogosToBrowser() {
             ctx.restore();
         }
 
+        function hexToRgba(hex, alpha = 0.94) {
+            const clean = (hex || '#FFFFFF').replace('#', '');
+            if (clean.length !== 6) return `rgba(255, 255, 255, ${alpha})`;
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
         function renderScene(ctx, showSelectionHandles, transparentReelsOverlayOnly = false) {
             const cfg = appState.settings;
             const pal = PALETTES[cfg.paletteId] || PALETTES['mango-sky'];
@@ -1485,14 +1491,12 @@ function saveLogosToBrowser() {
                     }
                 }
 
-                // Thin Stylish Border Frame
                 ctx.save();
                 ctx.strokeStyle = pal.ribbonMain;
                 ctx.lineWidth = 10;
                 ctx.strokeRect(18, 18, w - 36, h - 36);
                 ctx.restore();
 
-                // Bottom ID Pill
                 if (cfg.talentId && cfg.talentId.trim()) {
                     ctx.save();
                     ctx.fillStyle = pal.ribbonMain;
@@ -1510,7 +1514,6 @@ function saveLogosToBrowser() {
                     ctx.restore();
                 }
 
-                // Draw User-Uploaded Logo Agency & Logo App (Freely Adjustable!)
                 drawSpriteLayer(ctx, getLayerRenderInfo('agency'), true);
                 drawSpriteLayer(ctx, getLayerRenderInfo('app'), true);
 
@@ -1531,10 +1534,8 @@ function saveLogosToBrowser() {
 
                 const cx = w / 2, cy = h * 0.515, radius = 285;
 
-                // Curved App Title above circle
                 drawCurvedText(ctx, cfg.appTitle, cx, cy, radius + 86, Math.PI * 0.72, '700 76px Oswald, sans-serif', pal.titleColor);
 
-                // Circle Backdrop & Clipped Talent Photo
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1560,7 +1561,6 @@ function saveLogosToBrowser() {
                 }
                 ctx.restore();
 
-                // Circle Border Ring
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1569,12 +1569,10 @@ function saveLogosToBrowser() {
                 ctx.stroke();
                 ctx.restore();
 
-                // Curved Ribbon Banner
                 if (cfg.showRibbon) {
                     drawCurvedRibbonBanner(ctx, cfg.ribbonText, cx, cy, radius, pal);
                 }
 
-                // ID Talent Text at Bottom
                 if (cfg.talentId && cfg.talentId.trim()) {
                     ctx.save();
                     ctx.fillStyle = pal.idText;
@@ -1592,7 +1590,6 @@ function saveLogosToBrowser() {
                     ctx.restore();
                 }
 
-                // Draw User-Uploaded Logo Agency & Logo App (Freely Adjustable!)
                 drawSpriteLayer(ctx, getLayerRenderInfo('agency'), true);
                 drawSpriteLayer(ctx, getLayerRenderInfo('app'), true);
 
@@ -1610,7 +1607,6 @@ function saveLogosToBrowser() {
             drawTornPaperBottom(ctx, w, h, h * 0.68, pal.paperBottom);
             if (cfg.showHalftone) drawHalftoneDots(ctx, w, h, pal.dotColor);
 
-            // Partner Pill
             ctx.save();
             ctx.fillStyle = pal.ribbonMain;
             ctx.beginPath();
@@ -1623,7 +1619,6 @@ function saveLogosToBrowser() {
             ctx.fillText(`OFFICIAL PARTNER • ${(cfg.appTitle || 'LIVE STREAMING').toUpperCase()}`, 273, 279, 420);
             ctx.restore();
 
-            // Headline & Role
             ctx.save();
             ctx.fillStyle = pal.titleColor;
             ctx.font = '700 102px Oswald, sans-serif';
@@ -1634,55 +1629,57 @@ function saveLogosToBrowser() {
             ctx.font = '800 42px Montserrat, sans-serif';
             ctx.fillText((cfg.oprecRole || 'HOST LIVE STREAMING').toUpperCase(), 50, 468, w - 100);
             ctx.restore();
-            // Benefits Card (Bisa digeser, di-resize, dan diganti warna tulisannya!)
-            const cScale = cfg.oprecCardScale ?? 1;
-            const cCenterX = cfg.oprecCardX ?? (w / 2);
-            const cCenterY = cfg.oprecCardY ?? 845;
-            const cardW = 984;
-            const cardH = 640;
 
-            ctx.save();
-            ctx.translate(cCenterX, cCenterY);
-            ctx.scale(cScale, cScale);
+            // Benefits Card (Movable, Resizable & Custom Text/Card Color)
+            if (cfg.showOprecCard !== false) {
+                const cScale = cfg.oprecCardScale ?? 1;
+                const cCenterX = cfg.oprecCardX ?? (w / 2);
+                const cCenterY = cfg.oprecCardY ?? 845;
+                const cardW = 984;
+                const cardH = 640;
 
-            const cardX = -cardW / 2;
-            const cardY = -cardH / 2;
+                ctx.save();
+                ctx.translate(cCenterX, cCenterY);
+                ctx.scale(cScale, cScale);
 
-            ctx.shadowColor = 'rgba(0,0,0,0.10)';
-            ctx.shadowBlur = 24;
-            ctx.shadowOffsetY = 8;
-            ctx.fillStyle = cfg.oprecCardBg || 'rgba(255, 255, 255, 0.93)';
-            ctx.beginPath();
-            ctx.roundRect(cardX, cardY, cardW, cardH, 34);
-            ctx.fill();
-            ctx.shadowColor = 'transparent';
-            ctx.strokeStyle = pal.ribbonMain;
-            ctx.lineWidth = 4;
-            ctx.stroke();
+                const cardX = -cardW / 2;
+                const cardY = -cardH / 2;
 
-            ctx.fillStyle = pal.ribbonMain;
-            ctx.beginPath();
-            ctx.roundRect(cardX + 32, cardY + 30, 340, 50, 25);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 23px Montserrat, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('BENEFIT & KUALIFIKASI', cardX + 202, cardY + 55);
+                ctx.shadowColor = 'rgba(0,0,0,0.10)';
+                ctx.shadowBlur = 24;
+                ctx.shadowOffsetY = 8;
+                ctx.fillStyle = hexToRgba(cfg.oprecCardBgHex || '#FFFFFF', 0.94);
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 34);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = pal.ribbonMain;
+                ctx.lineWidth = 4;
+                ctx.stroke();
 
-            const lines = (cfg.oprecBenefits || '').split('\n').filter(l => l.trim());
-            ctx.fillStyle = cfg.oprecBenefitColor || '#232326';
-            ctx.font = '700 31px Montserrat, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'top';
-            lines.slice(0, 7).forEach((line, idx) => {
-                ctx.fillText(line.trim(), cardX + 36, cardY + 116 + idx * 70, cardW - 72);
-            });
-            ctx.restore();
-            // Optional Talent Cutout Photo on Bottom-Right
+                ctx.fillStyle = pal.ribbonMain;
+                ctx.beginPath();
+                ctx.roundRect(cardX + 32, cardY + 30, 340, 50, 25);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 23px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('BENEFIT & KUALIFIKASI', cardX + 202, cardY + 55);
+
+                const lines = (cfg.oprecBenefits || '').split('\n').filter(l => l.trim());
+                ctx.fillStyle = cfg.oprecBenefitColor || '#232326';
+                ctx.font = '700 31px Montserrat, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                lines.slice(0, 7).forEach((line, idx) => {
+                    ctx.fillText(line.trim(), cardX + 36, cardY + 116 + idx * 70, cardW - 72);
+                });
+                ctx.restore();
+            }
+
             drawSpriteLayer(ctx, getLayerRenderInfo('media'), false);
 
-            // Bottom Contact CTA Bar
             ctx.save();
             ctx.fillStyle = pal.ribbonMain;
             ctx.beginPath();
@@ -1697,7 +1694,6 @@ function saveLogosToBrowser() {
             ctx.fillText(cfg.oprecContact || 'DM @laluciennemanagement', w / 2, h - 92, w - 130);
             ctx.restore();
 
-            // Draw User-Uploaded Logo Agency & Logo App (Freely Adjustable!)
             drawSpriteLayer(ctx, getLayerRenderInfo('agency'), true);
             drawSpriteLayer(ctx, getLayerRenderInfo('app'), true);
 
@@ -1711,31 +1707,46 @@ function saveLogosToBrowser() {
 
             const halfW = info.w / 2;
             const halfH = info.h / 2;
+            const { w, h } = getCanvasDimensions();
+
+            // Magnetic Center Alignment Guides when dragging
+            if (appState.isDragging && (appState.snapX || appState.snapY)) {
+                ctx.save();
+                ctx.strokeStyle = '#D9A036';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([14, 10]);
+                if (appState.snapX) {
+                    ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
+                }
+                if (appState.snapY) {
+                    ctx.beginPath(); ctx.moveTo(24, h / 2); ctx.lineTo(w - 24, h / 2); ctx.stroke();
+                }
+                ctx.restore();
+            }
 
             ctx.save();
             ctx.translate(info.x, info.y);
             ctx.rotate(info.rotation);
 
-            // Bounding Box
             ctx.strokeStyle = '#B83333';
             ctx.lineWidth = 4;
             ctx.strokeRect(-halfW, -halfH, info.w, info.h);
 
-            // Top Rotation Handle Stem + Circle (PC Mouse Friendly!)
-            ctx.beginPath();
-            ctx.moveTo(0, -halfH);
-            ctx.lineTo(0, -halfH - 52);
-            ctx.stroke();
+            if (!info.isVirtualBox) {
+                ctx.beginPath();
+                ctx.moveTo(0, -halfH);
+                ctx.lineTo(0, -halfH - 52);
+                ctx.stroke();
 
-            ctx.beginPath();
-            ctx.arc(0, -halfH - 58, 18, 0, Math.PI * 2);
-            ctx.fillStyle = '#D9A036';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, -halfH - 58, 18, 0, Math.PI * 2);
+                ctx.fillStyle = '#D9A036';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+            }
 
-            // 4 Corner Resize Handles
             const corners = [[-halfW, -halfH], [halfW, -halfH], [halfW, halfH], [-halfW, halfH]];
             corners.forEach(([cx, cy]) => {
                 ctx.beginPath();
@@ -1762,14 +1773,14 @@ function saveLogosToBrowser() {
         }
 
         /* ============================================================================
-           5. DIRECT CANVAS MANIPULATION (PC MOUSE DRAG/CORNER-RESIZE/ROTATE + MOBILE TOUCH)
+           5. DIRECT CANVAS MANIPULATION (PC MOUSE + MOBILE TOUCH + MAGNETIC SNAP)
            ============================================================================ */
         function setupCanvasInteractions() {
             const canvas = document.getElementById('twibbon-canvas');
             if (!canvas) return;
 
             const pointers = new Map();
-            let action = 'none'; // 'drag' | 'resize' | 'rotate' | 'pinch'
+            let action = 'none';
             let startState = null;
             let startPt = null;
             let startDist = 0;
@@ -1802,19 +1813,14 @@ function saveLogosToBrowser() {
                 const halfW = info.w / 2;
                 const halfH = info.h / 2;
 
-                // Check Top Rotation Handle
-                if (Math.hypot(lx, ly - (-halfH - 58)) <= 36) return 'rotate';
-
-                // Check 4 Corners
+                if (!info.isVirtualBox && Math.hypot(lx, ly - (-halfH - 58)) <= 36) return 'rotate';
                 const corners = [[-halfW, -halfH], [halfW, -halfH], [halfW, halfH], [-halfW, halfH]];
                 if (corners.some(([cx, cy]) => Math.hypot(lx - cx, ly - cy) <= 36)) return 'resize';
-
                 return null;
             }
 
             function hitTestLayerOrder(pt) {
-                // Topmost layers first: app -> agency -> media
-               const order = appState.settings.mode === 'oprec'
+                const order = appState.settings.mode === 'oprec'
                     ? ['app', 'agency', 'oprecCard', 'media']
                     : ['app', 'agency', 'media'];
                 for (const key of order) {
@@ -1835,13 +1841,12 @@ function saveLogosToBrowser() {
                 if (pointers.size === 1) {
                     const pt = toCoverCoords(e.clientX, e.clientY);
 
-                    // 1. Check handles on currently selected layer
                     if (appState.selectedLayer) {
                         const selInfo = getLayerRenderInfo(appState.selectedLayer);
                         const handleHit = hitTestHandles(selInfo, pt);
                         if (handleHit && selInfo) {
                             action = handleHit;
-                            startState = { ...selInfo.obj };
+                            startState = { x: selInfo.x, y: selInfo.y, scale: selInfo.obj.scale, rotation: selInfo.rotation };
                             startDist = Math.max(12, Math.hypot(pt.x - selInfo.x, pt.y - selInfo.y));
                             startAngle = Math.atan2(pt.y - selInfo.y, pt.x - selInfo.x);
                             redrawCanvas();
@@ -1849,24 +1854,24 @@ function saveLogosToBrowser() {
                         }
                     }
 
-                    // 2. Hit test layers
                     const hitKey = hitTestLayerOrder(pt);
                     if (hitKey) {
                         appState.selectedLayer = hitKey;
                         const info = getLayerRenderInfo(hitKey);
                         action = 'drag';
-                        startState = { ...info.obj };
+                        appState.isDragging = true;
+                        startState = { x: info.x, y: info.y, scale: info.obj.scale, rotation: info.rotation };
                         startPt = pt;
                         syncControlStates();
                         redrawCanvas();
                     } else {
                         appState.selectedLayer = null;
                         action = 'none';
+                        appState.isDragging = false;
                         syncControlStates();
                         redrawCanvas();
                     }
                 } else if (pointers.size === 2) {
-                    // Multi-touch pinch on mobile
                     if (!appState.selectedLayer) {
                         appState.selectedLayer = appState.mediaLayer ? 'media' : appState.agencyLayer ? 'agency' : appState.appLayer ? 'app' : null;
                     }
@@ -1878,7 +1883,7 @@ function saveLogosToBrowser() {
                     const c2 = toCoverCoords(p2.x, p2.y);
 
                     action = 'pinch';
-                    startState = { ...info.obj };
+                    startState = { x: info.x, y: info.y, scale: info.obj.scale, rotation: info.rotation };
                     startDist = Math.max(12, Math.hypot(c2.x - c1.x, c2.y - c1.y));
                     startAngle = Math.atan2(c2.y - c1.y, c2.x - c1.x);
                     startMid = { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 };
@@ -1893,23 +1898,33 @@ function saveLogosToBrowser() {
                 const info = getLayerRenderInfo(appState.selectedLayer);
                 if (!info || !startState) return;
                 const targetObj = info.obj;
+                const { w, h } = getCanvasDimensions();
 
                 if (action === 'drag' && pointers.size === 1) {
                     const pt = toCoverCoords(e.clientX, e.clientY);
-                    targetObj.x = startState.x + (pt.x - startPt.x);
-                    targetObj.y = startState.y + (pt.y - startPt.y);
+                    let nx = startState.x + (pt.x - startPt.x);
+                    let ny = startState.y + (pt.y - startPt.y);
+
+                    if (Math.abs(nx - w / 2) < 16) { nx = w / 2; appState.snapX = true; }
+                    else { appState.snapX = false; }
+
+                    if (Math.abs(ny - h / 2) < 16) { ny = h / 2; appState.snapY = true; }
+                    else { appState.snapY = false; }
+
+                    targetObj.x = nx;
+                    targetObj.y = ny;
                     redrawCanvas();
                 } else if (action === 'resize' && pointers.size === 1) {
                     const pt = toCoverCoords(e.clientX, e.clientY);
-                    const curDist = Math.max(12, Math.hypot(pt.x - targetObj.x, pt.y - targetObj.y));
+                    const curDist = Math.max(12, Math.hypot(pt.x - info.x, pt.y - info.y));
                     targetObj.scale = Math.max(0.08, Math.min(5.0, startState.scale * (curDist / startDist)));
                     syncSlidersOnly();
                     redrawCanvas();
                 } else if (action === 'rotate' && pointers.size === 1) {
                     const pt = toCoverCoords(e.clientX, e.clientY);
-                    const curAngle = Math.atan2(pt.y - targetObj.y, pt.x - targetObj.x);
+                    const curAngle = Math.atan2(pt.y - info.y, pt.x - info.x);
                     let rot = startState.rotation + (curAngle - startAngle);
-                    if (Math.abs(rot) < 0.05) rot = 0; // Snap to 0 deg
+                    if (Math.abs(rot) < 0.05) rot = 0;
                     targetObj.rotation = rot;
                     syncSlidersOnly();
                     redrawCanvas();
@@ -1935,21 +1950,27 @@ function saveLogosToBrowser() {
                 pointers.delete(e.pointerId);
                 try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
                 if (pointers.size === 0) {
+                    if (action === 'drag' || action === 'resize' || action === 'rotate' || action === 'pinch') {
+                        saveSettings();
+                    }
                     action = 'none';
                     startState = null;
+                    appState.isDragging = false;
+                    appState.snapX = false;
+                    appState.snapY = false;
+                    redrawCanvas();
                 }
             };
             canvas.addEventListener('pointerup', endPointer);
             canvas.addEventListener('pointercancel', endPointer);
 
-            // PC Mouse Wheel Zoom / Shift+Wheel Rotate
             canvas.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 if (!appState.selectedLayer) return;
                 const info = getLayerRenderInfo(appState.selectedLayer);
                 if (!info) return;
 
-                if (e.shiftKey) {
+                if (e.shiftKey && !info.isVirtualBox) {
                     info.obj.rotation += (e.deltaY < 0 ? -3 : 3) * (Math.PI / 180);
                 } else {
                     info.obj.scale = Math.max(0.08, Math.min(5.0, info.obj.scale * (e.deltaY < 0 ? 1.06 : 0.94)));
@@ -1959,7 +1980,6 @@ function saveLogosToBrowser() {
             }, { passive: false });
         }
 
-        // PC Arrow Keys for Pixel-Accurate Positioning
         window.addEventListener('keydown', (e) => {
             if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
             if (!appState.selectedLayer) return;
@@ -1990,9 +2010,24 @@ function saveLogosToBrowser() {
                 showToast('Upload Logo Aplikasi terlebih dahulu di kotak nomor 3.');
                 return;
             }
+            if (key === 'oprecCard') {
+                if (appState.settings.mode !== 'oprec') switchMode('oprec');
+                appState.settings.showOprecCard = true;
+                document.getElementById('chk-oprec-card').checked = true;
+            }
             appState.selectedLayer = key;
             syncControlStates();
             redrawCanvas();
+        }
+
+        function centerSelectedLayerX() {
+            const info = getLayerRenderInfo(appState.selectedLayer);
+            if (!info) return;
+            const { w } = getCanvasDimensions();
+            info.obj.x = w / 2;
+            saveSettings();
+            redrawCanvas();
+            showToast('Elemen diratakan ke tengah horizontal');
         }
 
         function nudgeScale(factor) {
@@ -2005,7 +2040,7 @@ function saveLogosToBrowser() {
 
         function nudgeRotation(deg) {
             const info = getLayerRenderInfo(appState.selectedLayer);
-            if (!info) return;
+            if (!info || info.isVirtualBox) return;
             info.obj.rotation += (deg * Math.PI) / 180;
             syncSlidersOnly();
             redrawCanvas();
@@ -2021,7 +2056,7 @@ function saveLogosToBrowser() {
 
         function onSliderRotChange(deg) {
             const info = getLayerRenderInfo(appState.selectedLayer);
-            if (!info) return;
+            if (!info || info.isVirtualBox) return;
             info.obj.rotation = (Number(deg) * Math.PI) / 180;
             document.getElementById('lbl-rot-val').textContent = `${deg}°`;
             document.getElementById('slider-layer-rot').value = deg;
@@ -2032,7 +2067,7 @@ function saveLogosToBrowser() {
             const info = getLayerRenderInfo(appState.selectedLayer);
             if (!info) return;
             const pct = Math.round(info.obj.scale * 100);
-            const deg = Math.round((info.obj.rotation * 180) / Math.PI);
+            const deg = Math.round((info.rotation * 180) / Math.PI);
             const sEl = document.getElementById('slider-layer-scale');
             const rEl = document.getElementById('slider-layer-rot');
             if (sEl) sEl.value = Math.min(300, Math.max(10, pct));
@@ -2088,8 +2123,21 @@ function saveLogosToBrowser() {
                 appState.settings.oprecCardScale = 1;
                 saveSettings();
             }
+
             syncSlidersOnly();
             redrawCanvas();
+        }
+
+        function resetAllLayoutPositions() {
+            const prev = appState.selectedLayer;
+            ['media', 'agency', 'app', 'oprecCard'].forEach(k => {
+                appState.selectedLayer = k;
+                resetSelectedLayerTransform();
+            });
+            appState.selectedLayer = prev;
+            syncControlStates();
+            redrawCanvas();
+            showToast('Semua posisi elemen dikembalikan ke tata letak awal');
         }
 
         function removeSelectedLayer() {
@@ -2097,12 +2145,17 @@ function saveLogosToBrowser() {
             if (key === 'media') {
                 stopReelsVideoLoop();
                 appState.mediaLayer = null;
+                saveSettings();
             } else if (key === 'agency') {
                 clearAgencyLogo();
                 return;
             } else if (key === 'app') {
                 clearAppLogo();
                 return;
+            } else if (key === 'oprecCard') {
+                appState.settings.showOprecCard = false;
+                document.getElementById('chk-oprec-card').checked = false;
+                saveSettings();
             }
             appState.selectedLayer = null;
             syncControlStates();
@@ -2116,6 +2169,7 @@ function saveLogosToBrowser() {
             const actions = document.getElementById('selected-layer-actions');
             const slidersBox = document.getElementById('precision-sliders-box');
             const cutBtn = document.getElementById('btn-cutout-toggle');
+            const rotGroup = document.getElementById('rot-slider-group');
 
             const names = {
                 media: 'Aktif: Foto / Video',
@@ -2131,6 +2185,8 @@ function saveLogosToBrowser() {
                 slidersBox.classList.remove('hidden');
                 syncSlidersOnly();
 
+                if (rotGroup) rotGroup.classList.toggle('hidden', !!info.isVirtualBox);
+
                 if (key === 'media' && appState.mediaLayer?.type === 'image') {
                     cutBtn.classList.remove('hidden');
                     cutBtn.classList.add('flex');
@@ -2142,14 +2198,13 @@ function saveLogosToBrowser() {
                     cutBtn.classList.remove('flex');
                 }
             } else {
-                badge.textContent = '';
+                badge.textContent = 'Klik Elemen di Kanvas';
                 actions.classList.add('hidden');
                 actions.classList.remove('flex');
                 slidersBox.classList.add('hidden');
             }
 
-            // Highlight quick layer buttons
-            ['media', 'agency', 'app'].forEach(k => {
+            ['media', 'agency', 'app', 'oprecCard'].forEach(k => {
                 const btn = document.getElementById(`layer-pick-${k}`);
                 if (!btn) return;
                 const active = key === k;
@@ -2158,7 +2213,6 @@ function saveLogosToBrowser() {
                     : 'py-1.5 px-2 rounded-lg border border-gray-200 bg-white text-charcoal hover:bg-gray-50 text-[11px] font-bold transition truncate';
             });
 
-            // Agency & App action rows
             const agAct = document.getElementById('agency-logo-actions');
             if (agAct) agAct.classList.toggle('hidden', !appState.agencyLayer);
             const agBgBtn = document.getElementById('btn-agency-bg');
@@ -2167,7 +2221,8 @@ function saveLogosToBrowser() {
             const appAct = document.getElementById('app-logo-actions');
             if (appAct) appAct.classList.toggle('hidden', !appState.appLayer);
         }
-            function switchMode(newMode, shouldSave = true) {
+
+        function switchMode(newMode, shouldSave = true) {
             appState.settings.mode = newMode;
             if (shouldSave) saveSettings();
 
@@ -2178,7 +2233,6 @@ function saveLogosToBrowser() {
                     : 'relative aspect-[9/16] h-full max-h-[calc(100%-74px)] rounded-2xl overflow-hidden shadow-2xl border-2 border-crimson/30 bg-white flex items-center justify-center transition-all duration-200';
             }
 
-            // Update card labels for Reels vs Feed
             const mTitle = document.getElementById('media-card-title');
             const mDesc = document.getElementById('media-card-desc');
             if (newMode === 'reels') {
@@ -2189,7 +2243,6 @@ function saveLogosToBrowser() {
                 if (mDesc) mDesc.textContent = 'Upload foto talent atau seret file ke kanvas';
             }
 
-            // Reposition existing layers cleanly for the new aspect ratio
             const { w, h } = getCanvasDimensions();
             if (appState.mediaLayer) {
                 const m = appState.mediaLayer;
@@ -2226,6 +2279,10 @@ function saveLogosToBrowser() {
                     : 'px-3 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 bg-white text-charcoal border border-gray-200';
             });
 
+            if (appState.selectedLayer === 'oprecCard' && newMode !== 'oprec') {
+                appState.selectedLayer = null;
+            }
+            syncControlStates();
             redrawCanvas();
         }
 
@@ -2274,6 +2331,16 @@ function saveLogosToBrowser() {
             redrawCanvas();
         }
 
+        function toggleOprecCardVisibility() {
+            appState.settings.showOprecCard = document.getElementById('chk-oprec-card').checked;
+            if (!appState.settings.showOprecCard && appState.selectedLayer === 'oprecCard') {
+                appState.selectedLayer = null;
+                syncControlStates();
+            }
+            saveSettings();
+            redrawCanvas();
+        }
+
         function updateTextSettings() {
             const s = appState.settings;
             s.appTitle = document.getElementById('inp-app-title').value;
@@ -2284,14 +2351,45 @@ function saveLogosToBrowser() {
             s.oprecRole = document.getElementById('inp-oprec-role').value;
             s.oprecBenefits = document.getElementById('inp-oprec-benefits').value;
             s.oprecContact = document.getElementById('inp-oprec-contact').value;
+
             const colInp = document.getElementById('inp-oprec-color');
             if (colInp) {
                 s.oprecBenefitColor = colInp.value;
-                const lbl = document.getElementById('lbl-oprec-color');
-                if (lbl) lbl.textContent = colInp.value.toUpperCase();
+                document.getElementById('lbl-oprec-color').textContent = colInp.value.toUpperCase();
             }
+
+            const bgInp = document.getElementById('inp-oprec-card-bg');
+            if (bgInp) {
+                s.oprecCardBgHex = bgInp.value;
+                document.getElementById('lbl-oprec-card-bg').textContent = bgInp.value.toUpperCase();
+            }
+
             saveSettings();
             redrawCanvas();
+        }
+
+        function hydrateFormControls() {
+            const s = appState.settings;
+            document.getElementById('inp-app-title').value = s.appTitle || '';
+            document.getElementById('inp-talent-id').value = s.talentId || '';
+            document.getElementById('inp-talent-name').value = s.talentName || '';
+            document.getElementById('inp-ribbon-text').value = s.ribbonText || '';
+            document.getElementById('inp-oprec-headline').value = s.oprecHeadline || '';
+            document.getElementById('inp-oprec-role').value = s.oprecRole || '';
+            document.getElementById('inp-oprec-benefits').value = s.oprecBenefits || '';
+            document.getElementById('inp-oprec-contact').value = s.oprecContact || '';
+
+            const cHex = s.oprecBenefitColor || '#232326';
+            document.getElementById('inp-oprec-color').value = cHex;
+            document.getElementById('lbl-oprec-color').textContent = cHex.toUpperCase();
+
+            const bHex = s.oprecCardBgHex || '#FFFFFF';
+            document.getElementById('inp-oprec-card-bg').value = bHex;
+            document.getElementById('lbl-oprec-card-bg').textContent = bHex.toUpperCase();
+
+            document.getElementById('chk-halftone').checked = !!s.showHalftone;
+            document.getElementById('chk-ribbon').checked = !!s.showRibbon;
+            document.getElementById('chk-oprec-card').checked = s.showOprecCard !== false;
         }
 
         /* ============================================================================
@@ -2374,28 +2472,12 @@ function saveLogosToBrowser() {
         window.onload = function () {
             lucide.createIcons();
             updateDeviceHint();
-
-            const s = appState.settings;
-            document.getElementById('inp-app-title').value = s.appTitle;
-            document.getElementById('inp-talent-id').value = s.talentId;
-            document.getElementById('inp-talent-name').value = s.talentName;
-            document.getElementById('inp-ribbon-text').value = s.ribbonText;
-            document.getElementById('inp-oprec-headline').value = s.oprecHeadline;
-            document.getElementById('inp-oprec-role').value = s.oprecRole;
-            document.getElementById('inp-oprec-benefits').value = s.oprecBenefits;
-            document.getElementById('inp-oprec-contact').value = s.oprecContact;
-            if (document.getElementById('inp-oprec-color')) {
-                document.getElementById('inp-oprec-color').value = appState.settings.oprecBenefitColor || '#232326';
-                document.getElementById('lbl-oprec-color').textContent = (appState.settings.oprecBenefitColor || '#232326').toUpperCase();
-            }
-            document.getElementById('chk-halftone').checked = s.showHalftone;
-            document.getElementById('chk-ribbon').checked = s.showRibbon;
-
+            hydrateFormControls();
             renderPaletteButtons();
             switchSideTab('media');
             setupCanvasInteractions();
             loadLogosFromBrowser();
-            switchMode(s.mode);
+            switchMode(appState.settings.mode, false);
             syncControlStates();
         };
     </script>
