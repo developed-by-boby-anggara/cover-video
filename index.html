@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>LALUCIENNE MANAGEMENT — Twibbon & Open Recruitment Studio v2.2</title>
+    <title>LALUCIENNE MANAGEMENT — Twibbon & Open Recruitment Studio v2.3</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -101,7 +101,7 @@
             <div class="truncate leading-tight">
                 <div class="flex items-center gap-1.5">
                     <span class="font-agency font-bold text-base tracking-wide text-charcoal uppercase">LALUCIENNE MANAGEMENT</span>
-                    <span class="px-1.5 py-0.5 rounded bg-crimson/10 text-crimson text-[9px] font-extrabold">v2.2</span>
+                    <span class="px-1.5 py-0.5 rounded bg-crimson/10 text-crimson text-[9px] font-extrabold">v2.3</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] font-semibold text-crimson">
                     <span>Twibbon Talent, Reels &amp; Open Recruitment</span>
@@ -1017,7 +1017,7 @@
                 const data = snap.data();
 
                 if (data.settings) {
-                    appState.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                    appState.settings = { ...DEFAULT_SETTINGS, ...data.settings, showOprecCard: true };
                     hydrateFormControls();
                     renderPaletteButtons();
                     switchMode(appState.settings.mode, false);
@@ -1645,10 +1645,10 @@
                 const cardX = -cardW / 2;
                 const cardY = -cardH / 2;
 
-                ctx.shadowColor = 'rgba(0,0,0,0.10)';
+                ctx.shadowColor = 'rgba(0,0,0,0.14)';
                 ctx.shadowBlur = 24;
                 ctx.shadowOffsetY = 8;
-                ctx.fillStyle = hexToRgba(cfg.oprecCardBgHex || '#FFFFFF', 0.94);
+                ctx.fillStyle = hexToRgba(cfg.oprecCardBgHex || '#FFFFFF', 0.96);
                 ctx.beginPath();
                 ctx.roundRect(cardX, cardY, cardW, cardH, 34);
                 ctx.fill();
@@ -1659,22 +1659,52 @@
 
                 ctx.fillStyle = pal.ribbonMain;
                 ctx.beginPath();
-                ctx.roundRect(cardX + 32, cardY + 30, 340, 50, 25);
+                ctx.roundRect(cardX + 32, cardY + 30, 360, 52, 26);
                 ctx.fill();
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = '700 23px Montserrat, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('BENEFIT & KUALIFIKASI', cardX + 202, cardY + 55);
+                ctx.fillText('BENEFIT & KUALIFIKASI', cardX + 212, cardY + 56);
 
-                const lines = (cfg.oprecBenefits || '').split('\n').filter(l => l.trim());
+                const rawLines = (cfg.oprecBenefits || '').split('\n').map(l => l.trim()).filter(Boolean);
                 ctx.fillStyle = cfg.oprecBenefitColor || '#232326';
-                ctx.font = '700 31px Montserrat, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
-                lines.slice(0, 7).forEach((line, idx) => {
-                    ctx.fillText(line.trim(), cardX + 36, cardY + 116 + idx * 70, cardW - 72);
+
+                // Word-wrap long lines inside card width so text never clips on the right
+                const wrappedLines = [];
+                const measureCtx = ctx;
+                measureCtx.font = '700 30px Montserrat, sans-serif';
+                const maxTextW = cardW - 76;
+
+                rawLines.forEach((rawLine) => {
+                    if (measureCtx.measureText(rawLine).width <= maxTextW) {
+                        wrappedLines.push(rawLine);
+                    } else {
+                        const words = rawLine.split(' ');
+                        let current = '';
+                        words.forEach((word) => {
+                            const test = current ? `${current} ${word}` : word;
+                            if (measureCtx.measureText(test).width <= maxTextW) {
+                                current = test;
+                            } else {
+                                if (current) wrappedLines.push(current);
+                                current = word;
+                            }
+                        });
+                        if (current) wrappedLines.push(current);
+                    }
                 });
+
+                const maxLines = Math.min(wrappedLines.length, 8);
+                const lineStep = maxLines > 6 ? 58 : 66;
+                const fontSize = maxLines > 6 ? 27 : 30;
+                ctx.font = `700 ${fontSize}px Montserrat, sans-serif`;
+
+                for (let idx = 0; idx < maxLines; idx++) {
+                    ctx.fillText(wrappedLines[idx], cardX + 38, cardY + 114 + idx * lineStep, maxTextW);
+                }
                 ctx.restore();
             }
 
@@ -2279,6 +2309,11 @@
                     : 'px-3 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 bg-white text-charcoal border border-gray-200';
             });
 
+           if (newMode === 'oprec' && appState.settings.showOprecCard === false) {
+                appState.settings.showOprecCard = true;
+                const chk = document.getElementById('chk-oprec-card');
+                if (chk) chk.checked = true;
+            }
             if (appState.selectedLayer === 'oprecCard' && newMode !== 'oprec') {
                 appState.selectedLayer = null;
             }
